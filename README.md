@@ -65,7 +65,8 @@ permissions to read input events. These permissions are dropped after startup.
 
 ```
 wshowkeys [-b|-f|-s #RRGGBB[AA]] [-F font] [-t timeout]
-    [-a top|left|right|bottom] [-m margin] [-o output]
+    [-a top|left|right|bottom] [-m margin]
+    [-x left_margin] [-y top_margin] [-o output]
 ```
 
 - *-b #RRGGBB[AA]*: set background color
@@ -75,7 +76,9 @@ wshowkeys [-b|-f|-s #RRGGBB[AA]] [-F font] [-t timeout]
 - *-t timeout*: set timeout before clearing old keystrokes(ms)
 - *-a top|left|right|bottom*: anchor the keystrokes to an edge. May be specified
   twice.
-- *-m margin*: set a margin (in pixels) from the nearest edge
+- *-m margin*: set all margins (in pixels) from the nearest edge
+- *-x left_margin*: override the left margin, useful with `-a left`
+- *-y top_margin*: override the top margin, useful with `-a top`
 - *-l lenmax*: set the key layer max length(px)
 - *-o output*: request wshowkeys is shown on the specified output
   (unimplemented)
@@ -86,4 +89,11 @@ wshowkeys [-b|-f|-s #RRGGBB[AA]] [-F font] [-t timeout]
 example:
 ```bash
 wshowkeys -a bottom -F 'Sans Bold 30' -s '#B5B520ff' -f  '#ecd29cff' -b '#201B1488' -l 600 -t 500 -M -U -S
+```
+
+Position the overlay at a specific offset, for example inside a selected screen
+region:
+
+```bash
+wshowkeys -a top -a left -x 400 -y 700 -l 600
 ```
