@@ -1410,6 +1410,8 @@ int main(int argc, char *argv[]) {
 	int ret = 0;
 	unsigned int anchor = 0;
 	int margin = 32;
+	int margin_left = -1;
+	int margin_top = -1;
 	state.background = 0x000000CC;
 	state.specialfg = 0xAAAAAAFF;
 	state.foreground = 0xFFFFFFFF;
@@ -1425,7 +1427,7 @@ int main(int argc, char *argv[]) {
 	state.scroll_down_active = 0;
 
 	int c;
-	while ((c = getopt(argc, argv, "hb:f:s:F:t:a:m:o:l:MUS")) != -1) {
+	while ((c = getopt(argc, argv, "hb:f:s:F:t:a:m:x:y:o:l:MUS")) != -1) {
 		switch (c) {
 		case 'l':
 			state.length_limit = atoi(optarg);
@@ -1458,6 +1460,12 @@ int main(int argc, char *argv[]) {
 		case 'm':
 			margin = atoi(optarg);
 			break;
+		case 'x':
+			margin_left = atoi(optarg);
+			break;
+		case 'y':
+			margin_top = atoi(optarg);
+			break;
 		case 'M':
 			state.show_mods = true;
 			break;
@@ -1474,13 +1482,19 @@ int main(int argc, char *argv[]) {
 			fprintf(stderr,
 					"usage: wshowkeys [-b|-f|-s #RRGGBB[AA]] [-F font] "
 					"[-t timeout]\n\t[-a top|left|right|bottom] [-m margin] "
-					"[-M] [-U] [-S] [-o output] [-l max_pixel_width]\n");
+					"[-x left_margin] [-y top_margin] [-M] [-U] [-S] "
+					"[-o output] [-l max_pixel_width]\n");
 			return 1;
 		}
 	}
 
 	if (state.show_mouse_buttons || state.show_scroll)
 		state.show_mods = true;
+
+	if (margin_left < 0)
+		margin_left = margin;
+	if (margin_top < 0)
+		margin_top = margin;
 
 	state.udev = udev_new();
 	if (!state.udev) {
@@ -1547,8 +1561,8 @@ int main(int argc, char *argv[]) {
 		zwlr_layer_surface_v1_add_listener(
 			state.mods_layer_surface, &mods_layer_surface_listener, &state);
 		zwlr_layer_surface_v1_set_anchor(state.mods_layer_surface, anchor);
-		zwlr_layer_surface_v1_set_margin(state.mods_layer_surface, margin,
-										 margin, margin, margin);
+		zwlr_layer_surface_v1_set_margin(state.mods_layer_surface, margin_top,
+										 margin, margin, margin_left);
 		zwlr_layer_surface_v1_set_exclusive_zone(state.mods_layer_surface, -1);
 		zwlr_layer_surface_v1_set_size(state.mods_layer_surface, mods_surf_w,
 									   mods_surf_h);
@@ -1570,8 +1584,8 @@ int main(int argc, char *argv[]) {
 	zwlr_layer_surface_v1_add_listener(state.keys_layer_surface,
 									   &keys_layer_surface_listener, &state);
 	zwlr_layer_surface_v1_set_anchor(state.keys_layer_surface, anchor);
-	zwlr_layer_surface_v1_set_margin(state.keys_layer_surface, margin, margin,
-									 margin + mods_surf_h + keys_gap, margin);
+	zwlr_layer_surface_v1_set_margin(state.keys_layer_surface, margin_top, margin,
+									 margin + mods_surf_h + keys_gap, margin_left);
 	zwlr_layer_surface_v1_set_exclusive_zone(state.keys_layer_surface, -1);
 	zwlr_layer_surface_v1_set_size(state.keys_layer_surface, 1, 1);
 	wl_surface_commit(state.keys_surface);
